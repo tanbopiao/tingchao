@@ -46,6 +46,10 @@ MCP 客户端配置示例（stdio）：
 
 `test_tingchao.py` 43 项红蓝自攻全绿：MCP 子进程往返、CLI 冒烟、格式边界（大端 pcap、pcapng、非抓包文件拒绝），以及上游口径真实演算（双向会话归并、TCP 载荷逐字还原、分页与时间戳单调）。
 
+## 更新记录
+
+- 0.1.1（2026-12-25）：修正 pcap 魔数字节序判定——原实现把标准小端抓包（x86 上 tcpdump/Wireshark 落盘的 d4c3b2a1 开头文件）误判为大端导致解析失败；自测样本与用例同源反序、自洽通过，未暴露该问题。修复后经 Wireshark 官方测试抓包实测通过。
+
 ## License
 
 MIT。上游 [weirdmachine64/SharkMCP](https://github.com/weirdmachine64/SharkMCP) 同为 MIT，致谢其支柱设计。
