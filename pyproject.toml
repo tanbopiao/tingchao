@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tingchao"
-version = "0.1.0"
+version = "0.1.1"
 description = "听潮：纯标准库 PCAP/PCAPNG 解析与流量摘要 MCP（SharkMCP 轻量化复刻）"
 readme = "README.md"
 requires-python = ">=3.8"

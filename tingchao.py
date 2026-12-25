@@ -19,7 +19,7 @@ import struct
 import sys
 from datetime import datetime, timezone
 
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 
 LINKTYPES = {0: "BSD loopback", 1: "Ethernet", 101: "Raw IP", 113: "Linux SLL"}
 IP_PROTOS = {1: "ICMP", 6: "TCP", 17: "UDP", 58: "ICMPv6"}
@@ -78,9 +78,11 @@ def read_frames(path):
     magic = blob[:4]
     if blob[4:8] == b"\x0a\x0d\x0d\x0a":
         linktype, frames = _read_pcapng(blob, "<")
-    elif magic in (b"\xa1\xb2\xc3\xd4", b"\xa1\xb2\x3c\x4d"):
-        linktype, frames = _read_pcap(blob, "<")
+    # libpcap 约定：魔数 0xa1b2c3d4 按写入端主机字节序落盘——
+    # 小端文件（x86 上的 tcpdump/Wireshark 抓包）开头字节是 d4 c3 b2 a1，纳秒为 4d 3c b2 a1。
     elif magic in (b"\xd4\xc3\xb2\xa1", b"\x4d\x3c\xb2\xa1"):
+        linktype, frames = _read_pcap(blob, "<")
+    elif magic in (b"\xa1\xb2\xc3\xd4", b"\xa1\xb2\x3c\x4d"):
         linktype, frames = _read_pcap(blob, ">")
     else:
         raise ValueError("无法识别的抓包文件格式（既非 pcap 也非 pcapng）")
@@ -428,7 +430,7 @@ def _write_sample(path):
         _udp_packet("10.0.0.2", "10.0.0.3", 53000, 53, b"\x12\x34\x01\x00\x00\x01\x00\x00\x00\x00\x00\x00"),
     ]
     with open(path, "wb") as f:
-        f.write(b"\xa1\xb2\xc3\xd4")
+        f.write(b"\xd4\xc3\xb2\xa1")  # 0xa1b2c3d4 的小端落盘字节序，与 libpcap 一致
         f.write(struct.pack("<HHiIII", 2, 4, 0, 0, 65535, 1))
         for i, data in enumerate(frames):
             f.write(struct.pack("<IIII", 1766600000 + i, i * 1000, len(data), len(data)))

@@ -32,8 +32,8 @@ def build_pcap(path, endian="<", nano=False):
                              b"HTTP/1.1 200 OK\r\n\r\nhello-tide"),
         tingchao._udp_packet("10.0.0.2", "10.0.0.3", 53000, 53, b"\x12\x34query"),
     ]
-    magic = {("<", False): b"\xa1\xb2\xc3\xd4", (">", False): b"\xd4\xc3\xb2\xa1",
-             ("<", True): b"\xa1\xb2\x3c\x4d", (">", True): b"\x4d\x3c\xb2\xa1"}[(endian, nano)]
+    magic = {("<", False): b"\xd4\xc3\xb2\xa1", (">", False): b"\xa1\xb2\xc3\xd4",
+             ("<", True): b"\x4d\x3c\xb2\xa1", (">", True): b"\xa1\xb2\x3c\x4d"}[(endian, nano)]
     with open(path, "wb") as f:
         f.write(magic)
         f.write(struct.pack(endian + "HHiIII", 2, 4, 0, 0, 65535, 1))
@@ -175,7 +175,7 @@ def test_cli(tmp):
     pcap = build_pcap(os.path.join(tmp, "c.pcap"))
     v = subprocess.run([sys.executable, os.path.join(HERE, "tingchao.py"), "--version"],
                        capture_output=True, text=True)
-    check("--version", "tingchao 0.1.0" in v.stdout)
+    check("--version", "tingchao 0.1.1" in v.stdout)
     sm = subprocess.run([sys.executable, os.path.join(HERE, "tingchao.py"), "summary", pcap],
                         capture_output=True, text=True)
     check("CLI summary", '"frame_count": 5' in sm.stdout)
